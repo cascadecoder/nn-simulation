@@ -278,6 +278,7 @@ class Ray:
     def output(self):
         mindist = maxraylength * 2
         mintype = None
+        sum = 0
         for o in objects:
             res = o.rect.clipline(self.p1, self.p2)
             if (len(res) == 0):
@@ -285,6 +286,7 @@ class Ray:
             else:
                 p3 = res[0]
                 dist = math.sqrt( math.pow(p3[0]-self.p1[0] , 2) +  math.pow(p3[1]-self.p1[1] , 2))
+                sum += objectids[o.type] * (maxraylength-dist)
                 if (dist < mindist):
                     mindist = dist
                     mintype = o.type
@@ -292,7 +294,7 @@ class Ray:
             self.seen = mintype
         else:
             self.seen = -1
-        return [mintype, mindist]
+        return [mintype, sum]
     
 class Network:
     def __init__(self, parent = False):
@@ -460,7 +462,7 @@ class Animal2:
                 #self.visionoutputs.append(objectids[o[0]]) # object type conv to #
                 #self.visionoutputs.append(maxraylength-o[1]) # distance to object
                 #self.readvision.append(objectids[o[0]])
-                out = objectids[o[0]] * (maxraylength-o[1])
+                out = o[1]
                 self.visionoutputs.append(out)
             else:
                 self.visionoutputs.append(0) # should i invert it, maxdist - dist
@@ -1275,19 +1277,23 @@ while (running):
             drawy = screenrect.h-marginy
             txt2((-round(gmax)), (drawx,drawy), 13, True, True)
             txt2((0), (drawx, screenrect.h / 2), 13, True, True)
-            y10 = math.floor(gmax / 10) * 10
+
+            interval = math.floor(gmax / 10)
+            
+
+            y10 = math.floor(gmax / interval) * interval
             
             while (y10 > 0):
                 if (y10 != round(gmax)):
                     drawy = (-1) * (y10 / gmax * (screenrect.h/2-marginy)) + screenrect.h / 2
                     txt2((y10), (drawx, drawy), 10, True, True)
-                y10 -= 10
+                y10 -= interval
             
             while (y10 > -gmax):
                 if (y10 != -round(gmax) and y10 != 0):
                     drawy = (-1) * (y10 / gmax * (screenrect.h/2-marginy)) + screenrect.h / 2
                     txt2((y10), (drawx, drawy), 10, True, True)
-                y10 -= 10
+                y10 -= interval
 
             # do the sliders
             for s in gsliders:
